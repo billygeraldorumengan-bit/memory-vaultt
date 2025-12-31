@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memory Vault - Simpan Kenangan Bersama</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f3ff 0%, #fce7f3 50%, #dbeafe 100%);
+            min-height: 100vh;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            box-shadow: 0 4px 6px rgba(168, 85, 247, 0.3);
+        }
+
+        .logo-text h1 {
+            font-size: 28px;
+            background: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo-text p {
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        .btn-upload {
+            background: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(168, 85, 247, 0.3);
+            transition: all 0.3s;
+        }
+
+        .btn-upload:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(168, 85, 247, 0.4);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            padding: 20px;
+            border-radius: 12px;
+            color: white;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-card.blue { background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); }
+        .stat-card.green { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+        .stat-card.pink { background: linear-gradient(135deg, #ef4444 0%, #ec4899 100%); }
+        .stat-card.purple { background: linear-gradient(135deg, #a855f7 0%, #9333ea 100%); }
+
+        .stat-card .icon {
+            font-size: 24px;
+            opacity: 0.8;
+            margin-bottom: 8px;
+        }
+
+        .stat-card .number {
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .stat-card .label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        .search-bar {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .search-controls {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 250px;
+            padding: 12px 20px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #a855f7;
+        }
+
+        .select-filter {
+            padding: 12px 20px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 16px;
+            cursor: pointer;
+            background: white;
+        }
+
+        .view-toggle {
+            display: flex;
+            gap: 5px;
+            background: #f3f4f6;
+            padding: 5px;
+            border-radius: 12px;
+        }
+
+        .view-btn {
+            padding: 10px 15px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .view-btn.active {
+            background: white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            color: #a855f7;
+        }
+
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 25px;
+        }
+
+        .photo-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .photo-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+        }
+
+        .photo-img-container {
+            position: relative;
+            height: 250px;
+            overflow: hidden;
+        }
+
+        .photo-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s;
+        }
+
+        .photo-card:hover .photo-img {
+            transform: scale(1.1);
+        }
+
+        .photo-album-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(5px);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #a855f7;
+        }
+
+        .photo-content {
+            padding: 20px;
+        }
+
+        .photo-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #1f2937;
+            margin-bottom: 8px;
+        }
+
+        .photo-description {
+            color: #6b7280;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .photo-date {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #6b7280;
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .photo-friends {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .friend-tag {
+            background: #f3e8ff;
+            color: #7c3aed;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .photo-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 12px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .btn-like {
+            background: none;
+            border: none;
+            color: #ec4899;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            transition: color 0.3s;
+        }
+
+        .btn-like:hover {
+            color: #be185d;
+        }
+
+        .btn-delete {
+            background: none;
+            border: none;
+            color: #ef4444;
+            cursor: pointer;
+            padding: 8px;
+            transition: color 0.3s;
+        }
+
+        .btn-delete:hover {
+            color: #dc2626;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            background: white;
+            z-index: 1;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1f2937;
+        }
+
+        .btn-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: #6b7280;
+            cursor: pointer;
+            padding: 5px;
+            line-height: 1;
+        }
+
+        .btn-close:hover {
+            color: #1f2937;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 8px;
+        }
+
+        .form-input, .form-textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 16px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        .form-input:focus, .form-textarea:focus {
+            outline: none;
+            border-color: #a855f7;
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .file-input-wrapper {
+            border: 2px dashed #d1d5db;
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .file-input-wrapper:hover {
+            border-color: #a855f7;
+            background: #faf5ff;
+        }
+
+        .file-input-wrapper input[type="file"] {
+            display: none;
+        }
+
+        .btn-submit {
+            width: 100%;
+            background: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+            box-shadow: 0 4px 6px rgba(168, 85, 247, 0.3);
+            transition: all 0.3s;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(168, 85, 247, 0.4);
+        }
+
+        .detail-modal .modal-content {
+            max-width: 1000px;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+        }
+
+        .detail-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .detail-info {
+            padding: 30px;
+        }
+
+        .detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 20px;
+        }
+
+        .detail-title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #1f2937;
+            margin-bottom: 10px;
+        }
+
+        .detail-description {
+            color: #6b7280;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .detail-section {
+            margin-bottom: 20px;
+        }
+
+        .detail-icon-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #374151;
+            margin-bottom: 15px;
+        }
+
+        .empty-state {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 60px 20px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .empty-icon {
+            font-size: 64px;
+            color: #d1d5db;
+            margin-bottom: 20px;
+        }
+
+        .empty-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #6b7280;
+            margin-bottom: 10px;
+        }
+
+        .empty-text {
+            color: #9ca3af;
+        }
+
+        @media (max-width: 768px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .detail-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .search-controls {
+                flex-direction: column;
+            }
+
+            .search-input {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="header-top">
+                <div class="logo">
+                    <div class="logo-icon">📷</div>
+                    <div class="logo-text">
+                        <h1>Memory Vault</h1>
+                        <p>Simpan kenangan berharga bersama</p>
+                    </div>
+                </div>
+                <button class="btn-upload" onclick="openUploadModal()">
+                    ⬆️ Upload Foto
+                </button>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats">
+                <div class="stat-card blue">
+                    <div class="icon">🖼️</div>
+                    <div class="number" id="statPhotos">0</div>
+                    <div class="label">Total Foto</div>
+                </div>
+                <div class="stat-card green">
+                    <div class="icon">👥</div>
+                    <div class="number" id="statFriends">0</div>
+                    <div class="label">Teman</div>
+                </div>
+                <div class="stat-card pink">
+                    <div class="icon">❤️</div>
+                    <div class="number" id="statLikes">0</div>
+                    <div class="label">Total Likes</div>
+                </div>
+                <div class="stat-card purple">
+                    <div class="icon">📅</div>
+                    <div class="number" id="statAlbums">0</div>
+                    <div class="label">Album</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Search Bar -->
+        <div class="search-bar">
+            <div class="search-controls">
+                <input type="text" class="search-input" placeholder="🔍 Cari foto atau teman..." id="searchInput" oninput="filterPhotos()">
+                <select class="select-filter" id="albumFilter" onchange="filterPhotos()">
+                    <option value="all">Semua Album</option>
+                </select>
+                <div class="view-toggle">
+                    <button class="view-btn active" onclick="changeView('grid')">⊞</button>
+                    <button class="view-btn" onclick="changeView('list')">☰</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gallery -->
+        <div class="gallery" id="gallery"></div>
+        
+        <!-- Empty State -->
+        <div class="empty-state" id="emptyState" style="display: none;">
+            <div class="empty-icon">📸</div>
+            <h3 class="empty-title">Tidak ada foto ditemukan</h3>
+            <p class="empty-text">Coba ubah filter atau upload foto baru</p>
+        </div>
+    </div>
+
+    <!-- Upload Modal -->
+    <div class="modal" id="uploadModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Upload Foto Baru</h2>
+                <button class="btn-close" onclick="closeUploadModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <form onsubmit="handleUpload(event)">
+                    <div class="form-group">
+                        <label class="form-label">Pilih Foto</label>
+                        <div class="file-input-wrapper" onclick="document.getElementById('photoFile').click()">
+                            <input type="file" id="photoFile" accept="image/*" required>
+                            <div>📁 Klik untuk pilih foto</div>
+                            <small style="color: #6b7280;">Format: JPG, PNG, GIF</small>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Judul Foto</label>
+                        <input type="text" class="form-input" id="photoTitle" placeholder="Contoh: Liburan ke Bali" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Tanggal</label>
+                        <input type="date" class="form-input" id="photoDate" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Album</label>
+                        <input type="text" class="form-input" id="photoAlbum" placeholder="Contoh: Liburan, Event, Kerja" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Tag Teman (pisahkan dengan koma)</label>
+                        <input type="text" class="form-input" id="photoFriends" placeholder="Contoh: Budi, Siti, Andi" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Deskripsi</label>
+                        <textarea class="form-textarea" id="photoDescription" placeholder="Ceritakan tentang foto ini..."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn-submit">📤 Upload Foto</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detail Modal -->
+    <div class="modal detail-modal" id="detailModal">
+        <div class="modal-content">
+            <div class="detail-grid" id="detailContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // Data Storage
+        let photos = [
+            {
+                id: 1,
+                url: 'https://images.unsplash.com/photo-1511632765486-a01980e01a18?w=800',
+                title: 'Liburan Pantai',
+                date: '2024-12-20',
+                friends: ['Budi', 'Siti'],
+                album: 'Liburan',
+                likes: 12,
+                description: 'Moment seru di pantai bersama teman-teman'
+            },
+            {
+                id: 2,
+                url: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=800',
+                title: 'Reuni Sekolah',
+                date: '2024-12-15',
+                friends: ['Andi', 'Rini', 'Dodi'],
+                album: 'Event',
+                likes: 25,
+                description: 'Bertemu teman lama yang sudah lama tidak jumpa'
+            },
+            {
+                id: 3,
+                url: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=800',
+                title: 'Team Building',
+                date: '2024-12-10',
+                friends: ['Rina', 'Joko'],
+                album: 'Kerja',
+                likes: 8,
+                description: 'Kegiatan team building kantor yang seru'
+            }
+        ];
+
+        // Initialize
+        function init() {
+            loadFromStorage();
+            updateStats();
+            updateAlbumFilter();
+            renderPhotos();
+        }
+
+        // Local Storage
+        function saveToStorage() {
+            localStorage.setItem('memoryVaultPhotos', JSON.stringify(photos));
+        }
+
+        function loadFromStorage() {
+            const saved = localStorage.getItem('memoryVaultPhotos');
+            if (saved) {
+                photos = JSON.parse(saved);
+            }
+        }
+
+        // Update Statistics
+        function updateStats() {
+            document.getElementById('statPhotos').textContent = photos.length;
+            document.getElementById('statFriends').textContent = new Set(photos.flatMap(p => p.friends)).size;
+            document.getElementById('statLikes').textContent = photos.reduce((sum, p) => sum + p.likes, 0);
+            document.getElementById('statAlbums').textContent = new Set(photos.map(p => p.album)).size;
+        }
+
+        // Update Album Filter
+        function updateAlbumFilter() {
+            const albums = ['all', ...new Set(photos.map(p => p.album))];
+            const select = document.getElementById('albumFilter');
+            const currentValue = select.value;
+            select.innerHTML = albums.map(album => 
+                `<option value="${album}" ${currentValue === album ? 'selected' : ''}>
+                    ${album === 'all' ? 'Semua Album' : album}
+                </option>`
+            ).join('');
+        }
+
+        // Filter Photos
+        function filterPhotos() {
+            renderPhotos();
+        }
+
+        // Render Photos
+        function renderPhotos() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const albumFilter = document.getElementById('albumFilter').value;
+
+            const filtered = photos.filter(photo => {
+                const matchSearch = photo.title.toLowerCase().includes(searchTerm) ||
+                                  photo.friends.some(f => f.toLowerCase().includes(searchTerm));
+                const matchAlbum = albumFilter === 'all' || photo.album === albumFilter;
+                return matchSearch && matchAlbum;
+            });
+
+            const gallery = document.getElementById('gallery');
+            const emptyState = document.getElementById('emptyState');
+
+            if (filtered.length === 0) {
+                gallery.style.display = 'none';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            gallery.style.display = 'grid';
+            emptyState.style.display = 'none';
+
+            gallery.innerHTML = filtered.map(photo => `
+                <div class="photo-card" onclick="showDetail(${photo.id})">
+                    <div class="photo-img-container">
+                        <img src="${photo.url}" alt="${photo.title}" class="photo-img">
+                        <div class="photo-album-badge">${photo.album}</div>
+                    </div>
+                    <div class="photo-content">
+                        <h3 class="photo-title">${photo.title}</h3>
+                        <p class="photo-description">${photo.description}</p>
+                        <div class="photo-date">
+                            📅 ${formatDate(photo.date)}
+                        </div>
+                        <div class="photo-friends">
+                            👥 ${photo.friends.map(f => `<span class="friend-tag">${f}</span>`).join('')}
+                        </div>
+                        <div class="photo-actions">
+                            <button class="btn-like" onclick="event.stopPropagation(); likePhoto(${photo.id})">
+                                ❤️ ${photo.likes}
+                            </button>
+                            <button class="btn-delete" onclick="event.stopPropagation(); deletePhoto(${photo.id})">
+                                🗑️
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Format Date
+        function formatDate(dateStr) {
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('id-ID', { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+        }
+
+        // Like Photo
+        function likePhoto(id) {
+            photos = photos.map(p => p.id === id ? {...p, likes: p.likes + 1} : p);
+            saveToStorage();
+            updateStats();
+            renderPhotos();
+        }
+
+        // Delete Photo
+        function deletePhoto(id) {
+            if (confirm('Hapus foto ini?')) {
+                photos = photos.filter(p => p.id !== id);
+                saveToStorage();
+                updateStats();
+                updateAlbumFilter();
+                renderPhotos();
+            }
+        }
+
+        // Show Detail
+        function showDetail(id) {
+            const photo = photos.find(p => p.id === id);
+            if (!photo) return;
+
+            const content = `
+                <img src="${photo.url}" alt="${photo.title}" class="detail-image">
+                <div class="detail-info">
+                    <div class="detail-header">
+                        <div>
+                            <h2 class="detail-title">${photo.title}</h2>
+                            <span class="photo-album-badge">${photo.album}</span>
+                        </div>
+                        <button class="btn-close" onclick="closeDetailModal()">×</button>
+                    </div>
+                    <p class="detail-description">${photo.description}</p>
+                    <div class="detail-section">
+                        <div class="detail-icon-row">
+                            📅 <span>${formatDate(photo.date)}</span>
+                        </div>
+                        <div class="detail-icon-row">
+                            👥 <strong>Bersama:</strong>
+                        </div>
+                        <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-left: 32px;">
+                            ${photo.friends.map(f => `<span class="friend-tag">${f}</span>`).join('')}
+                        </div>
+                    </div>
+                    <button class="btn-submit" onclick="likePhoto(${photo.id}); closeDetailModal();">
+                        ❤️ ${photo.likes} Likes
+                    </button>
+                    <button class="btn-submit" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); margin-top: 10px;" onclick="deletePhoto(${photo.id}); closeDetailModal();">
+                        🗑️ Hapus Foto
+                    </button>
+                </div>
+            `;
+
+            document.getElementById('detailContent').innerHTML = content;
+            document.getElementById('detailModal').classList.add('active');
+        }
+
+        // Modal Functions
+        function openUploadModal() {
+            document.getElementById('uploadModal').classList.add('active');
+        }
+
+        function closeUploadModal() {
+            document.getElementById('uploadModal').classList.remove('active');
+            document.getElementById('photoFile').value = '';
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detailModal').classList.remove('active');
+        }
+
+        // Handle Upload
+        function handleUpload(event) {
+            event.preventDefault();
+
+            const file = document.getElementById('photoFile').files[0];
+            const title = document.getElementById('photoTitle').value;
+            const date = document.getElementById('photoDate').value;
+            const album = document.getElementById('photoAlbum').value;
+            const friends = document.getElementById('photoFriends').value.split(',').map(f => f.trim());
+            const description = document.getElementById('photoDescription').value;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const newPhoto = {
+                    id: Date.now(),
+                    url: e.target.result,
+                    title: title,
+                    date: date,
+                    friends: friends,
+                    album: album,
+                    likes: 0,
+                    description: description
+                };
+
+                photos.unshift(newPhoto);
+                saveToStorage();
+                updateStats();
+                updateAlbumFilter();
+                renderPhotos();
+                closeUploadModal();
+
+                // Reset form
+                event.target.reset();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // View Toggle
+        function changeView(view) {
+            const buttons = document.querySelectorAll('.view-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // You can add list view styling here if needed
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const uploadModal = document.getElementById('uploadModal');
+            const detailModal = document.getElementById('detailModal');
+            
+            if (event.target === uploadModal) {
+                closeUploadModal();
+            }
+            if (event.target === detailModal) {
+                closeDetailModal();
+            }
+        }
+
+        // Initialize on load
+        init();
+    </script>
+</body>
+</html>
